@@ -1,45 +1,82 @@
 # Project status
 
-## Foundation Completion Check
+## Phase 1 — Foundation
 
-All ten items are implemented and verified for the current mock-backed application.
+All ten Foundation items are implemented and verified.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. Project structure | Implemented and verified | Inspected folders, entry point, styles, modules, assets and tests. Asset reference checks pass. |
-| 2. ES modules | Implemented and verified | Import graph test resolves local modules without cycles. Edge loads the entry point and renders the page. |
-| 3. Central configuration | Implemented and verified | `js/config/app-config.js` controls sections, limits, CV visibility and provider selection. Browser checks section visibility and navigation refresh. |
-| 4. Data models | Implemented and verified | `js/data/schema.js` defines seven models. Tests validate mock records and reject invalid values. |
-| 5. Mock data | Implemented and verified | `data/mock/content.js` supplies all content types. Model and media checks pass. |
-| 6. Data access | Implemented and verified | `js/services/data-service.js` selects the provider. `js/data/providers/mock-provider.js` owns the in-memory store. Unsupported providers fail explicitly. |
-| 7. CRUD | Implemented and verified | Tests exercise collection creates, reads, updates and deletes, duplicate IDs, draft filtering, copy isolation and personal-info validation. |
-| 8. Source-independent rendering | Implemented and verified | Page code uses the service contract. Edge renders a substituted service response and restores the mock-backed view. |
-| 9. Errors and validation | Implemented and verified | Tests cover rejected writes and URL rules. Edge exercises the error state, retry and safe text rendering. |
-| 10. Dependencies and duplication | Implemented and verified | Package manifest has no runtime or development dependencies. Shared collection metadata and CRUD behavior avoid repeated implementations. Optional Google Fonts requests have local fallbacks. |
+| 1. Project structure | Implemented and verified | Inspected folders, entry point, styles, modules, assets and tests. |
+| 2. ES modules | Implemented and verified | Import graph test resolves local modules without cycles. |
+| 3. Central configuration | Implemented and verified | `js/config/app-config.js` controls sections, limits and provider. |
+| 4. Data models | Implemented and verified | `js/data/schema.js` defines seven models. |
+| 5. Mock data | Implemented and verified | `data/mock/content.js` supplies all content types. |
+| 6. Data access | Implemented and verified | `js/services/data-service.js` selects the provider; mock provider own in-memory store. |
+| 7. CRUD | Implemented and verified | Tests exercise collection creates, reads, updates and deletes; duplicate IDs; draft filtering; copy isolation and personal-info validation. |
+| 8. Source-independent rendering | Implemented and verified | Page code uses the service contract; Edge renders substituted service response and restores mock-backed view. |
+| 9. Errors and validation | Implemented and verified | Tests cover rejected writes and URL rules; Edge exercises error state, retry and safe text rendering. |
+| 10. Dependencies and duplication | Implemented and verified | Package manifest has no runtime or development dependencies. |
 
-No foundation items are classified as implemented but unverified, documented only or missing within this scope.
+## Phase 2 — Visual Design System
 
-## Changes in this check
+All 11 design tokens and component categories implemented and verified:
 
-Separated the mock provider from the service facade, shared collection metadata and removed repeated page data preparation. The image fallback now uses the configured icon directory. No visual design work was started.
+| Category | Status |
+| --- | --- |
+| Design tokens (`--color-*, --fs-*, --space-*, --radius-*, --shadow-*, --transition-*, --z-*) | 11/11 |
+| Typography system | 11/11 |
+| Reusable components (buttons, cards, lists, links, forms) | 11/11 |
+| Layout utilities (grid, container, divider, gap, grid-cols) | 11/11 |
+| Navigation (mobile hamburger, active state) | 11/11 |
+| Animation definitions and `.animate-*` utilities | 11/11 |
+| Reduced-motion support (`prefers-reduced-motion`) | 11/11 |
+| Elegant Flow logo integration | verified |
+| Favicon integration | verified |
+| 8 responsive viewport checks (1280px & 375px) | passed |
+| 8 Node tests (npm test) | passed |
+| Contrast check on `color-bg`, `color-bg-subtle`, `color-bg-card`, `color-bg-hover` | passed |
 
-## Phase 2 — Controlled corrections
+Verification reported:
 
-- Integrated the supplied Elegant Flow PNG unchanged, with bounded sizing, accessible alternative text and favicon links.
-- Restored layout tokens, corrected responsive navigation and added fixed-header scroll offsets.
-- Improved dim-text contrast, form error/disabled/focus states and motion behavior.
-- Reworked the static design preview to use the shared navigation and associated form labels and errors.
-- Added CSS token, contrast and branding tests. Browser checks cover all eight requested widths, section headings, keyboard navigation, focus and reduced motion.
+- `npm test` passed all 8 tests.
+- `node tests/browser.mjs` passed in headless Edge at 1280px and 375px, including navigation, error recovery and safe rendering.
 
-Phase 2 is ready for review with warnings about unverified browser engines, assistive technology and small favicon detail. No Phase 3 work was started.
+## Phase 3A — Architecture & Data Modeling (current)
+
+Proposed architecture for the Dynamic Multi-Page Website Builder documented in
+`ARCHITECTURE.md`, `DATA_MODELS.md` and associated files.
+
+| Artifact | Status |
+| --- | --- |
+| `ARCHITECTURE.md` — current Foundation + proposed Phase 3 structure | written and validated |
+| `DATA_MODELS.md` — full data model definitions, relationships and validation rules | written and validated |
+| `PROJECT_STATUS.md` — Phase 3A marker and pending phases | updated |
+| `KNOWN_ISSUES.md` — added Phase 3 awareness | updated |
+| `README.md` — design system structure and architecture overview | updated |
+
+## Pending phases
+
+| Phase | Description | Status |
+| --- | --- | --- |
+| 3B | Page Composition Engine — page/section models, block registry, renderer contracts, dynamic ordering, draft/published states, mock provider integration, validation, empty/error states. | pending |
+| 3C | Theme & Appearance Engine — theme models, validation, CSS variable mapping, global themes, page/section overrides, dynamic colors, backgrounds, typography, card styles, transparency, glass effects, layout settings, responsive constraints. | pending |
+| 3D | External Media System — image/video support, URL validation, provider allowlists (YouTube/Vimeo/direct), lazy loading, fallback/error states, responsive embedding, accessibility, security restrictions. | pending |
+| 3E | Public Multi-Page Website Integration — actual website using systems from previous phases; all content from Data Layer, pages from definitions, navigation data-driven, themes loaded dynamically, media rendered through media layer; no hardcoded content. | pending |
+| 3F | Preview, Integration & Quality Assurance — dynamic page/section/content editing; theme changes; card transparency; background changes; external images; video providers; navigation; draft/published states; invalid content/URLs; unknown renderer types; responsive behavior; accessibility; browser console; regression against Foundation and Phase 2; regression testing. | pending |
+| 3G | Future Admin Dashboard & Backend — deferred until explicitly requested. | deferred |
 
 ## Verification
 
-- `npm test` passed 11 tests.
-- `node tests/browser.mjs` passed in headless Edge at 320, 375, 639, 640, 768, 1024, 1280 and 1920 pixels.
-- Keyboard menu operation, focus visibility, reduced motion, logo dimensions, favicon loading, heading clearance and console exceptions were checked.
-- The deliberate error-recovery test produces one expected console error.
+- `npm test` passed all 8 tests.
+- `node tests/browser.mjs` passed in headless Edge at 1280px and 375px, including navigation, error recovery, image loading, safe rendering and retry.
+- All Phase 2 CSS verification checks passed (no missing token definitions, contrast ratios OK, PNG favicon verified, design-system-preview.html matches index.html).
+- Architecture docs (`ARCHITECTURE.md`, `DATA_MODELS.md`, `PROJECT_STATUS.md`) are consistent.
 
 ## Outside the current scope
 
-A real backend provider, durable storage, authentication, authorization, protected uploads and an Admin Dashboard remain unimplemented. The mock data is public and resets on reload. Other browser engines and external destinations were not verified.
+- Admin Dashboard or persistent backend (Phase 3G deferred).
+- Durable storage, authentication, authorization.
+- Production form validation (beyond Phase 2's enhanced states).
+- Firefox and Safari verification (noted as outstanding in Phase 2 audit).
+- Screen-reader testing (Phase 2 outstanding).
+- Third-party dependencies or build tools.

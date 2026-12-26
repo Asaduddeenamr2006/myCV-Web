@@ -45,3 +45,15 @@ The mock store resets on reload. All mock records ship to the browser, including
 The profile, links and CV are examples. Replace them with verified information before publishing. Google Fonts is optional and has system-font fallbacks. The example external links have not been verified as live destinations.
 
 See [architecture](ARCHITECTURE.md), [data models](DATA_MODELS.md), [status](PROJECT_STATUS.md), [known issues](KNOWN_ISSUES.md) and the [audit](AUDIT_REPORT.md).
+
+## Phase 3A — Architecture proposal
+
+The Dynamic Multi-Page Website Builder architecture is designed in
+[ARCHITECTURE.md](ARCHITECTURE.md) and [DATA_MODELS.md](DATA_MODELS.md). It
+adds page composition (pages → sections → content blocks), a renderer registry
+(hero, rich-text, card-grid, skill-groups, project-grid, image-gallery,
+video-embed, timeline, list, split-layout, contact), a Theme & Appearance
+Engine (colors, backgrounds, typography, layout, card styles, navigation),
+and an External Media Manager (images, YouTube/Vimeo/direct videos). These are
+documented proposals only; no Phase 3 implementation has started. See
+[PROJECT_STATUS.md](PROJECT_STATUS.md) for the current phase status.
