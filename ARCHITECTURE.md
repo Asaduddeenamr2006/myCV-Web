@@ -26,7 +26,7 @@
 ## Boundaries (existing Foundation)
 
 Configuration controls public presentation. Section renderers create DOM
-elements. The service owns the in-memory store and validates writes using the
+elements. The mock provider owns the in-memory store and validates writes using the
 model definitions. URL helpers restrict link and media destinations to HTTP(S)
 and relative paths. Email links are constructed separately.
 
@@ -37,8 +37,8 @@ boundary.
 
 The presentation layer is tokenized: `css/base/variables.css` is the single
 source of truth for colors, typography scale, spacing, radii, shadows, motion,
-z-index and breakpoints. Component stylesheets consume those tokens via `var()`;
-no hardcoded design values remain in component CSS. Layout utilities in
+z-index and breakpoints. Component stylesheets consume shared tokens via `var()` alongside local
+dimensions and responsive rules. Layout utilities in
 `css/layouts/utilities.css` (container, content width, divider, flex/grid
 helpers) keep the layout pattern reusable for future sections without new
 foundational CSS. Navigation styles live in `css/components/navigation.css`;
@@ -73,19 +73,27 @@ Repositories/providers behind a consistent CRUD contract:
 - Specialized: `reorder()`, `publish()`, `unpublish()`, `getPublished()`,
   `getDrafts()`
 
-Providers (mock now; Supabase compatible later) implement the contract. The
-rendering layer never imports a provider directly — it calls `DataService` or a
-dedicated domain service. Data normalization happens at the provider boundary.
+This is a conceptual contract. The existing facade exposes named methods such
+as `getProjects` and `createProject`; it does not expose generic or specialized
+methods listed above. Map the proposed operations to the facade when implementing
+new collections. Rendering calls the facade, and normalization belongs at the
+provider boundary.
 
-Collections: pages, sections, skills, skillGroups, projects, experience,
-education, courses, notes, personalInfo, theme, mediaAssets, navigationItems.
+Proposed collections: pages, sections, contentBlocks, skills, skillGroups,
+projects, experience, education, courses, notes, personalInfo, theme,
+mediaAssets, navigationItems. Only the Foundation collections exist today.
 
 ### B. Page Composition System
 Pages are dynamically composed from data:
 
-- `pages` { id, slug, title, sections[], order, enabled, published, theme, settings }
+- `pages` { id, slug, title, description, order, enabled, published, theme, settings }
 - `sections` { id, pageId, type, title, description, icon, order, enabled,
   published, layout, designOverrides, content, contentRefs }
+
+Sections belong to one page through `pageId`. The ordered section list is
+derived from that relationship using `order`; a second persisted page-side
+list is unnecessary. `contentRefs` identifies both a collection and an ID
+(see DATA_MODELS.md), including reusable content blocks.
 - Section types map to registered renderers (hero, rich-text, card-grid,
   skill-groups, project-grid, image-gallery, video-embed, timeline, list,
   split-layout, contact, …).
@@ -94,10 +102,10 @@ HTML is only an application shell with mounting points; every visible section is
 rendered from page/section data through the renderer registry.
 
 ### C. Renderer Registry
-`js/renderers/registry.js` maps content-type keys to renderer modules.
-Renderer contract:
+`js/renderers/registry.js` is proposed to map section-type keys to renderer modules.
+Proposed renderer contract (pseudocode):
 
-```js
+```text
 {
   render(container, section, theme, media, dataService), // returns void or Promise
   validate?(content),                                     // boolean + errors
@@ -105,13 +113,19 @@ Renderer contract:
 }
 ```
 
-Unknown types render a safe empty state; no innerHTML; no arbitrary script
-execution. New renderer types register without changing unrelated renderers.
+The section type selects a registered renderer. Registration is explicit,
+with duplicate keys rejected and unknown types producing a safe section
+state. Renderers validate their typed payloads and resolve references through
+the service. Catch errors per section. New types can register without changing
+unrelated renderers. No innerHTML or arbitrary script execution is permitted.
 
 ### D. Theme & Appearance Engine
 `js/theme/theme-engine.js` validates theme configuration and translates approved
 values into CSS custom properties on `:root` (global) or a scoped element
-(page/section overrides). No arbitrary CSS injection, no selector overwriting.
+(page/section overrides). Resolve Foundation CSS defaults, then the global
+default theme, the page theme, and finally section design overrides. Apply
+only approved properties within the relevant scope; clear stale overrides
+when changing pages. No arbitrary CSS injection or selector overwriting.
 
 Contracts: colors, backgrounds (solid/image/gradient with position, size,
 repeat, overlay, opacity), typography (font family from approved list, scale,
@@ -123,7 +137,7 @@ logo size bounds).
 
 ### E. External Media Manager
 `js/media/media-manager.js` validates URLs against `safeUrl()` and an approved
-video provider allowlist (YouTube, Vimeo, direct MP4/WebM/OVG). It constructs
+video provider allowlist (YouTube, Vimeo, direct MP4/WebM/OGV). It constructs
 provider-specific embed URLs — never accepts raw iframe HTML. Images get lazy
 loading, fallback URLs, aspect-ratio handling and error states. Media metadata
 is separate from rendering logic.
@@ -135,6 +149,16 @@ is separate from rendering logic.
   not a backend.
 - Renderer errors are caught per section (empty/error state) without failing
   the page.
+
+### G. Navigation and routing
+
+The proposed router resolves published, enabled pages by unique slug and
+renders a not-found state for unknown or unavailable pages. Navigation items
+with a page ID resolve the internal destination from that page; external
+items use a validated URL. Section anchors remain local to a page. Choose the
+URL strategy and hosting fallback before implementing the router, including
+base-path handling on static hosts such as GitHub Pages. The current
+Foundation navigation only links to sections in the single rendered page.
 
 ---
 
@@ -188,16 +212,22 @@ is separate from rendering logic.
   `renderHome` while the page composition engine is developed separately.
 - Existing CSS token names are preserved as theme defaults so the Elegant Flow
   identity survives unchanged.
-- Mock provider contract (`get*/create*/update*/delete*` per collection) is
-  reused unchanged for pages, sections, themes, media and navigation.
+- The existing facade exposes named collection methods. Adding proposed
+  collections requires runtime schemas, content-type entries and provider
+  support. Supabase requires an adapter and server-side policies; it is not
+  currently implemented.
 
 ## Security considerations
 
-- All data crosses the service boundary validated against `DATA_MODELS`.
-- Renderers never receive raw provider records; they receive cloned, validated
-  copies.
-- Theme values pass through a schema validator before becoming CSS variables.
-- Media URLs pass `safeUrl()` and provider allowlisting; no raw iframe HTML.
+- The current mock provider validates writes against `DATA_MODELS` and returns
+  copies. It does not validate reads. Future providers must validate and
+  normalize untrusted reads as well as writes before rendering.
+- The proposed theme engine must validate values before setting CSS variables.
+- `safeUrl()` currently checks URL schemes and relative paths only. The
+  proposed media layer must additionally validate approved provider hosts
+  and video IDs before constructing embeds. Never accept raw iframe HTML.
+  URL checks do not authorize access or prevent server-side request forgery.
+  Any server-side fetching needs separate network controls.
 
 ## Testing strategy
 

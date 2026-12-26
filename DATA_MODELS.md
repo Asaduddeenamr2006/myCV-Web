@@ -1,22 +1,25 @@
 # Data models
 
 This document defines the data models for the Dynamic Multi-Page Personal Portfolio
-& Website Builder (Phase 3). The authoritative runtime schema remains in
-`js/data/schema.js`; this document describes the models conceptually and in
-relationship form. The models below extend — and remain backward-compatible with —
-the existing Foundation models.
+& Website Builder (Phase 3). The runtime Foundation schema is in `js/data/schema.js`. New Phase 3 models
+below are proposals and are not yet implemented or validated at runtime.
+Existing Foundation model fields remain unchanged.
 
 ## Guiding principles
 
 - Content lives in independent collections identified by stable IDs.
 - Sections reference content collections by ID; content is not duplicated into
   section rows unless the content is section-private (typed inline payload).
-- A page is an ordered list of section references; rendering looks up each section
-  and its content through the service layer.
+- A page's ordered sections are derived from `sections.pageId` and section
+  `order`. Rendering looks up sections and content through the service layer.
 - Every model supports `published`, `enabled`, `order`, `createdAt`, `updatedAt`
   where applicable; draft/unpublished records are excluded from public reads by
   default.
-- Validation happens at the provider/service boundary before any write.
+- Proposed providers validate writes and normalize untrusted reads. The current
+  mock validates writes only and returns copies.
+- The current mock list methods include records when `published` is absent
+  and ID lookups can return drafts. Proposed public page reads must explicitly
+  require published and enabled records. Enforce that policy server-side.
 
 ## Models
 
@@ -54,13 +57,17 @@ A section belongs to exactly one page and defines one rendering unit.
 | layout | object | no | {} | Layout overrides (columns, spacing, etc.) |
 | designOverrides | object | no | {} | Theme override values for this section only |
 | content | object | no | null | Typed inline payload for simple section types |
-| contentRefs | string[] | no | [] | References to independent content entities |
+| contentRefs | object[] | no | [] | Ordered `{ collection, id }` references to independent entities |
 | createdAt | string | yes | now | ISO-8601 |
 | updatedAt | string | yes | now | ISO-8601 |
 
 Content strategy: reusable items (skills, projects, experience) live in their own
 collections and are referenced via `contentRefs`. Section-private content (rich
 text body, hero slogan) is stored inline in `content`. A section may use both.
+Each reference names an approved collection (for example `skills`,
+`skillGroups`, `projects`, `contentBlocks` or `mediaAssets`) and its record ID.
+The renderer defines which collections and payload shape it accepts. Missing
+or unpublished references must be skipped or shown as a safe empty state.
 
 ### content blocks (generic, reusable)
 Independent content entities referenced by sections.
@@ -70,7 +77,7 @@ Independent content entities referenced by sections.
 | id | string | yes | — |
 | type | string | yes | e.g. "skill-group", "card", "rich-text" |
 | title | string | no | — |
-| payload | object | no | Typed payload per type |
+| payload | object | yes | Typed payload validated according to `type` |
 | order | number | no | — |
 | published | boolean | no | false |
 
@@ -122,21 +129,28 @@ id, name, title, bio, summary, email, location, phone, website, photo, cvFile,
 socialLinks.
 
 ### theme (new)
-Named appearance configuration. Translated into CSS custom properties.
+Named appearance configuration. A single default theme supplies global
+overrides. A page's `theme` references a theme ID; section `designOverrides`
+contains scoped values. Apply CSS defaults, global theme, page theme, then
+section overrides. Validate values against an approved token mapping and
+limits before setting custom properties. Reject unknown keys and raw CSS.
 
 | Field | Type | Required | Default | Notes |
 |-------|------|----------|---------|-------|
 | id | string | yes | — | — |
 | name | string | yes | — | Human readable |
 | isDefault | boolean | no | false | Only one default at a time |
-| colors | object | no | {} | See theme color contract |
-| typography | object | no | {} | See theme typography contract |
-| layout | object | no | {} | See theme layout contract |
-| backgrounds | object | no | {} | See theme background contract |
-| cards | object | no | {} | See theme card contract |
-| navigation | object | no | {} | See theme navigation contract |
+| colors | object | no | {} | Approved color tokens, e.g. background and accent |
+| typography | object | no | {} | Approved font and type-scale tokens |
+| layout | object | no | {} | Bounded width, spacing and grid settings |
+| backgrounds | object | no | {} | Validated surface and background settings |
+| cards | object | no | {} | Approved surface, border and alpha settings |
+| navigation | object | no | {} | Approved navigation colors and size bounds |
 | createdAt | string | yes | now | — |
 | updatedAt | string | yes | now | — |
+
+The exact token mapping and numeric bounds are to be specified in Phase 3C.
+Use the existing CSS tokens as defaults and allow only explicitly mapped keys.
 
 ### media assets (new)
 External media metadata; provider-specific logic stays inside the media layer.
@@ -160,7 +174,7 @@ External media metadata; provider-specific logic stays inside the media layer.
 |-------|------|----------|---------|-------|
 | id | string | yes | — | — |
 | label | string | yes | — | Link text |
-| url | string | yes | — | Validated URL (relative or https/http) |
+| url | string | conditional | — | Validated URL for links without a pageId |
 | pageId | string | no | null | References pages.id for internal links |
 | external | boolean | no | false | True when url points outside the site |
 | order | number | no | 0 | — |
@@ -169,8 +183,9 @@ External media metadata; provider-specific logic stays inside the media layer.
 
 ## Relationships
 
-- `pages` 1:N `sections` (pageId).
-- `sections` N:N `skills` via `contentRefs` (section references skill groups / skills).
+- `pages` 1:N `sections` (pageId, ordered by section order).
+- `sections` N:N `contentBlocks` via typed `contentRefs`.
+- `sections` N:N `skills` or `skillGroups` via typed `contentRefs`.
 - `sections` N:N `projects`, `experience`, `education`, `courses`, `notes` via
   `contentRefs`.
 - `skillGroups` N:N `skills` via `skillIds`.
@@ -181,9 +196,15 @@ External media metadata; provider-specific logic stays inside the media layer.
 
 ## Validation rules (summary)
 
-- Slugs must match `[a-z0-9-]+` and be unique among published pages.
-- Section `type` must match a registered renderer; unknown types are rejected.
+- Proposed slugs must match `[a-z0-9-]+` and be unique among published pages.
+  Enforce uniqueness when publishing, including concurrent writes.
+- Section `type` must match a registered renderer; reject unknown types on
+  writes and show a safe section state if an unknown type is read. Validate
+  reference collection names, IDs, ownership and publication before rendering.
 - URLs must pass `safeUrl()` (http/https or relative; javascript:, data:, file: rejected).
+  Video embeds also require provider-specific host and ID validation. For
+  internal navigation, resolve `pageId` to a published, enabled page; validate
+  `url` when no page ID is supplied.
 - Skill `level` must be a number 0–100.
 - Email fields must pass `emailUrl()`.
 - Theme values must validate against the theme schema before being translated to
@@ -192,14 +213,15 @@ External media metadata; provider-specific logic stays inside the media layer.
 
 ## Versioning and migration
 
-- Schema version is tracked in `js/data/schema.js` (`SCHEMA_VERSION`).
-- Providers normalize records on read when older schema shapes are detected.
-- Migration scripts are pure functions: `migrateRecord(model, record)` returning
-  the upgraded record. No destructive migration without explicit opt-in.
+- Proposed: add `SCHEMA_VERSION` to `js/data/schema.js` when versioned records
+  are introduced. No version or migration API exists in the current runtime.
+- Future providers should normalize older records on read using pure
+  migration functions. Require explicit opt-in for destructive migrations.
 
 ## Error handling
 
-- All repository methods throw typed errors (`DuplicateError`, `NotFoundError`,
-  `ValidationError`, `UnsupportedProviderError`).
-- The rendering layer catches renderer errors per section and renders an empty
-  or error state without failing the whole page.
+- The current mock service throws standard `Error` objects. Typed repository
+  errors (`DuplicateError`, `NotFoundError`, `ValidationError`,
+  `UnsupportedProviderError`) are proposed for the future provider contract.
+- The current home renderer catches page-level errors. Per-section error
+  isolation is proposed for the page composition engine.

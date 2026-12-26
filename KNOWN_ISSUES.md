@@ -28,6 +28,9 @@ implemented. Until Phase 3B–3F are complete:
 - External image/video management does not yet exist.
 - No renderer registry exists yet (unknown type handling and registration contract pending).
 - Page/section draft/published states do not yet exist outside the data models document.
+- Multi-page URL strategy and static-host fallback remain undecided. Theme
+  token bounds, provider host allowlists and backend authorization policies
+  require implementation and validation.
 
 ## Future work
 

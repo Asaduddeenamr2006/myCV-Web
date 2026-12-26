@@ -50,7 +50,7 @@ See [architecture](ARCHITECTURE.md), [data models](DATA_MODELS.md), [status](PRO
 
 The Dynamic Multi-Page Website Builder architecture is designed in
 [ARCHITECTURE.md](ARCHITECTURE.md) and [DATA_MODELS.md](DATA_MODELS.md). It
-adds page composition (pages → sections → content blocks), a renderer registry
+proposes page composition (pages → sections → inline or referenced content), a renderer registry
 (hero, rich-text, card-grid, skill-groups, project-grid, image-gallery,
 video-embed, timeline, list, split-layout, contact), a Theme & Appearance
 Engine (colors, backgrounds, typography, layout, card styles, navigation),

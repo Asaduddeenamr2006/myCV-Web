@@ -19,27 +19,10 @@ All ten Foundation items are implemented and verified.
 
 ## Phase 2 — Visual Design System
 
-All 11 design tokens and component categories implemented and verified:
-
-| Category | Status |
-| --- | --- |
-| Design tokens (`--color-*, --fs-*, --space-*, --radius-*, --shadow-*, --transition-*, --z-*) | 11/11 |
-| Typography system | 11/11 |
-| Reusable components (buttons, cards, lists, links, forms) | 11/11 |
-| Layout utilities (grid, container, divider, gap, grid-cols) | 11/11 |
-| Navigation (mobile hamburger, active state) | 11/11 |
-| Animation definitions and `.animate-*` utilities | 11/11 |
-| Reduced-motion support (`prefers-reduced-motion`) | 11/11 |
-| Elegant Flow logo integration | verified |
-| Favicon integration | verified |
-| 8 responsive viewport checks (1280px & 375px) | passed |
-| 8 Node tests (npm test) | passed |
-| Contrast check on `color-bg`, `color-bg-subtle`, `color-bg-card`, `color-bg-hover` | passed |
-
-Verification reported:
-
-- `npm test` passed all 8 tests.
-- `node tests/browser.mjs` passed in headless Edge at 1280px and 375px, including navigation, error recovery and safe rendering.
+Shared tokens, typography, components, responsive navigation, motion rules,
+branding and the static preview are implemented. The current Node suite
+checks CSS references, contrast and branding alongside Foundation tests.
+The Edge suite covers eight viewport widths and keyboard interactions.
 
 ## Phase 3A — Architecture & Data Modeling (current)
 
@@ -48,8 +31,8 @@ Proposed architecture for the Dynamic Multi-Page Website Builder documented in
 
 | Artifact | Status |
 | --- | --- |
-| `ARCHITECTURE.md` — current Foundation + proposed Phase 3 structure | written and validated |
-| `DATA_MODELS.md` — full data model definitions, relationships and validation rules | written and validated |
+| `ARCHITECTURE.md` — current Foundation + proposed Phase 3 structure | documented and reviewed against Foundation |
+| `DATA_MODELS.md` — proposed data models, relationships and validation rules | documented and reviewed against Foundation |
 | `PROJECT_STATUS.md` — Phase 3A marker and pending phases | updated |
 | `KNOWN_ISSUES.md` — added Phase 3 awareness | updated |
 | `README.md` — design system structure and architecture overview | updated |
@@ -67,10 +50,10 @@ Proposed architecture for the Dynamic Multi-Page Website Builder documented in
 
 ## Verification
 
-- `npm test` passed all 8 tests.
-- `node tests/browser.mjs` passed in headless Edge at 1280px and 375px, including navigation, error recovery, image loading, safe rendering and retry.
-- All Phase 2 CSS verification checks passed (no missing token definitions, contrast ratios OK, PNG favicon verified, design-system-preview.html matches index.html).
-- Architecture docs (`ARCHITECTURE.md`, `DATA_MODELS.md`, `PROJECT_STATUS.md`) are consistent.
+- `npm test` passed all 11 tests during the Phase 3A review.
+- `node tests/browser.mjs` passed in headless Edge across eight viewport widths, including navigation, focus, error recovery and safe rendering.
+- The Node checks cover shared CSS references, dim-text contrast and PNG branding paths.
+- Phase 3A documentation distinguishes the existing runtime from proposed contracts. Routing strategy, theme token bounds and backend policies remain implementation decisions.
 
 ## Outside the current scope
 
