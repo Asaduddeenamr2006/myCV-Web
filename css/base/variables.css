@@ -1,0 +1,142 @@
+/* Design tokens.
+   Single source of truth for the visual design system. Colors, typography,
+   spacing, motion and z-index values live here so the look can change (for
+   example through a future theme setting) without editing component CSS.
+   Custom properties cannot be used inside @media conditions, so breakpoint
+   values below are documentation anchors; media queries use matching pixel
+   literals consistently. */
+
+/* ── Color palette ── */
+:root {
+  /* Surfaces */
+  --color-bg: #0d0a1f;            /* deep near-black purple */
+  --color-bg-subtle: #120e2d;
+  --color-bg-card: #16112a;
+  --color-bg-hover: #1c1636;
+
+  /* Text */
+  --color-fg: #f5f0f7;
+  --color-fg-muted: #a8a2c2;
+  --color-fg-dim: #9690ad;
+
+  /* Accents */
+  --color-accent: #c9a0dc;         /* elegant purple */
+  --color-accent-gold: #d4a574;    /* antique gold */
+  --color-accent-hover: #b886d4;
+  --color-accent-gold-hover: #c49269;
+
+  /* Accent tinted surfaces */
+  --color-accent-surface: rgba(201, 160, 220, 0.08);
+  --color-accent-surface-hover: rgba(201, 160, 220, 0.12);
+
+  /* Borders */
+  --color-border: rgba(212, 165, 116, 0.14);
+  --color-border-strong: rgba(212, 165, 116, 0.35);
+  --color-nav-surface: rgba(13, 10, 31, 0.96);
+  --color-error: #ff9da9;
+
+  /* Decorative glows */
+  --color-glow-purple: rgba(150, 80, 220, 0.12);
+  --color-glow-gold: rgba(212, 165, 116, 0.08);
+
+  /* Button text on gold surfaces */
+  --color-btn-primary-text: #1a1430;
+}
+
+/* ── Typography ── */
+:root {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: "Playfair Display", "Georgia", serif;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --line-height-tight: 1.1;
+  --line-height-heading: 1.15;
+  --line-height-body: 1.6;
+  --line-height-loose: 1.8;
+
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-normal: 0.01em;
+  --letter-spacing-wide: 0.1em;
+
+  /* Responsive type scale (clamp keeps fluid sizing between breakpoints) */
+  --fs-display: clamp(2.8rem, 7vw, 5rem);
+  --fs-h1: clamp(2.2rem, 5vw, 3.6rem);
+  --fs-h2: clamp(1.8rem, 4vw, 2.6rem);
+  --fs-h3: clamp(1.25rem, 2.5vw, 1.5rem);
+  --fs-h4: clamp(1.1rem, 2vw, 1.25rem);
+  --fs-body: clamp(0.95rem, 1.2vw, 1.05rem);
+  --fs-small: 0.85rem;
+  --fs-caption: 0.75rem;
+  --fs-nav: 0.9rem;
+  --fs-button: 0.95rem;
+}
+
+/* ── Spacing scale ── */
+:root {
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+  --space-4xl: 8rem;
+}
+
+/* ── Radii ── */
+:root {
+  --radius-sm: 4px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+}
+
+/* ── Shadows ── */
+:root {
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ── Motion ── */
+:root {
+  --transition-fast: 0.18s ease;
+  --transition-base: 0.3s ease;
+  --transition-slow: 0.5s ease;
+}
+
+/* ── Z-index scale ── */
+:root {
+  --z-base: 0;
+  --z-navbar: 100;
+  --z-dropdown: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+}
+
+/* ── Component sizes ── */
+:root {
+  --track-height: 8px;
+  --accent-rule-width: 56px;
+  --accent-rule-height: 3px;
+  --navbar-height: 4.25rem;
+  --logo-size: clamp(2.5rem, 5vw, 3rem);
+  --container-max: 1160px;
+}
+
+/* ── Responsive breakpoints ──
+   Mobile-first: base styles target mobile screens.
+   min-width: 640px → tablet and up
+   min-width: 1025px → laptop and up
+   min-width: 1280px → desktop and up
+   (Pixel literals in media queries mirror these values.) */
+:root {
+  --bp-tablet: 640px;
+  --bp-laptop: 1025px;
+  --bp-desktop: 1280px;
+}

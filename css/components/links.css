@@ -1,0 +1,17 @@
+/* Links.
+   Generic inline link styling used across the site. Component-specific
+   link contexts (nav items, card links) share the same color and
+   interaction pattern via the .link class, which inherits or overrides
+   as appropriate. */
+
+.link {
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.link:hover,
+.link:focus-visible {
+  color: var(--color-accent-gold);
+  text-decoration: underline;
+}

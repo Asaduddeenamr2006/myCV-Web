@@ -1,0 +1,97 @@
+/* Cards and badges.
+   Cards use surface tokens; badges use the accent surface token so all
+   surface colors come from the design token system. */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition:
+    transform var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: var(--color-border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.card__image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  background: var(--color-bg-subtle);
+}
+
+.card__image--placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-fg-muted);
+}
+
+.card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-m) var(--space-m) var(--space-l);
+  flex: 1;
+}
+
+.card__title {
+  margin: 0;
+  font-size: var(--fs-h4);
+}
+
+.card__text {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: var(--fs-small);
+}
+
+.card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs);
+  margin-top: var(--space-2xs);
+}
+
+.card__links {
+  display: flex;
+  gap: var(--space-m);
+  margin-top: auto;
+  padding-top: var(--space-s);
+}
+
+.card__links .link {
+  font-size: var(--fs-small);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.card__links .link:hover,
+.card__links .link:focus-visible {
+  color: var(--color-accent-gold);
+  text-decoration: underline;
+}
+
+/* --- Badge --- */
+.badge {
+  display: inline-block;
+  padding: var(--space-2xs) var(--space-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-accent-surface);
+  color: var(--color-accent);
+  font-size: var(--fs-caption);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-normal);
+}

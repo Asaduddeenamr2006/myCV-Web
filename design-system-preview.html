@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kilo — Design System Preview</title>
+  <meta name="theme-color" content="#0d0a1f" />
+  <link rel="icon" type="image/png" href="assets/icons/elegant-flow.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/base/variables.css" />
+  <link rel="stylesheet" href="css/base/reset.css" />
+  <link rel="stylesheet" href="css/base/typography.css" />
+  <link rel="stylesheet" href="css/base/animations.css" />
+  <link rel="stylesheet" href="css/layouts/layout.css" />
+  <link rel="stylesheet" href="css/layouts/utilities.css" />
+  <link rel="stylesheet" href="css/components/navigation.css" />
+  <link rel="stylesheet" href="css/components/buttons.css" />
+  <link rel="stylesheet" href="css/components/cards.css" />
+  <link rel="stylesheet" href="css/components/lists.css" />
+  <link rel="stylesheet" href="css/components/links.css" />
+  <link rel="stylesheet" href="css/components/forms.css" />
+  <link rel="stylesheet" href="css/pages/home.css" />
+</head>
+<body>
+  <header class="site-header">
+    <img class="logo" src="assets/icons/elegant-flow.png" alt="Elegant Flow" />
+  </header>
+  <main>
+    <section class="hero section" id="home" data-section="home">
+      <h1 class="hero__title">Dream. Learn. Build.</h1>
+      <p class="hero__subtitle">A preview of the portfolio design system.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" href="#buttons">View components</a>
+        <a class="btn btn--secondary" href="#forms">View forms</a>
+      </div>
+    </section>
+    <section class="section" id="buttons" data-section="buttons">
+      <h2 class="section__title">Buttons</h2>
+      <div class="preview-actions">
+        <button class="btn btn--primary" type="button">Primary</button>
+        <button class="btn btn--secondary" type="button">Secondary</button>
+        <button class="btn btn--primary" type="button" disabled>Disabled</button>
+      </div>
+    </section>
+    <section class="section" id="cards" data-section="cards">
+      <h2 class="section__title">Cards</h2>
+      <div class="projects__grid">
+        <article class="card">
+          <img class="card__image" src="assets/images/project-1.jpg" alt="" />
+          <div class="card__body">
+            <h3 class="card__title">Project card</h3>
+            <p class="card__text">A reusable card with media and a technology badge.</p>
+            <div class="card__badges"><span class="badge">JavaScript</span></div>
+            <div class="card__links"><a class="link" href="#forms">View form styles</a></div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="card__body">
+            <h3 class="card__title">Text card</h3>
+            <p class="card__text">A card without an image.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section class="section" id="forms" data-section="forms">
+      <h2 class="section__title">Forms</h2>
+      <fieldset class="preview-fields">
+        <legend>Input states</legend>
+        <div class="form-field">
+          <label class="form-field__label" for="name">Name</label>
+          <input class="form-input" id="name" type="text" placeholder="Your name" />
+        </div>
+        <div class="form-field form-field--error">
+          <label class="form-field__label" for="email">Email</label>
+          <input class="form-input" id="email" type="email" value="invalid" aria-invalid="true" aria-describedby="email-error" />
+          <span class="form-field__error" id="email-error">Enter a valid email address.</span>
+        </div>
+        <div class="form-field">
+          <label class="form-field__label" for="bio">Bio</label>
+          <textarea class="form-textarea" id="bio" rows="3" placeholder="Tell us about yourself"></textarea>
+        </div>
+        <div class="form-field">
+          <label class="form-field__label" for="category">Category</label>
+          <select class="form-select" id="category"><option>General</option><option>Project</option></select>
+        </div>
+        <div class="form-field">
+          <label class="form-field__label" for="disabled">Disabled input</label>
+          <input class="form-input" id="disabled" type="text" value="Unavailable" disabled />
+        </div>
+      </fieldset>
+    </section>
+    <section class="section" id="layout" data-section="layout">
+      <h2 class="section__title">Layout</h2>
+      <p class="text-center">Shared spacing, type and surface tokens support responsive sections.</p>
+      <hr class="divider" />
+      <div class="empty-state"><p>No projects available yet.</p></div>
+    </section>
+    <section class="section" id="motion" data-section="motion">
+      <h2 class="section__title">Motion</h2>
+      <p class="animate-fade-in">Transitions respect reduced-motion preferences.</p>
+    </section>
+  </main>
+  <footer class="footer"><p>© Kilo — Design System Preview</p></footer>
+  <script type="module" src="js/app/design-preview.js"></script>
+</body>
+</html>
+

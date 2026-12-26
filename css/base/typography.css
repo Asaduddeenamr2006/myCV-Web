@@ -1,0 +1,85 @@
+/* Typography system.
+   Heading, body, small, muted, nav and button text styles.
+   Body and heading styles use the design tokens so sizes, weights and
+   line heights stay consistent across the site. */
+
+/* Base body typography (font stack, size and line height). */
+body {
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-body);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  color: var(--color-fg);
+  line-height: var(--line-height-heading);
+  margin: 0 0 var(--space-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+h1 {
+  font-size: var(--fs-h1);
+  font-weight: var(--font-weight-bold);
+}
+
+h2 {
+  font-size: var(--fs-h2);
+}
+
+h3 {
+  font-size: var(--fs-h3);
+}
+
+h4 {
+  font-size: var(--fs-h4);
+}
+
+p {
+  margin: 0 0 var(--space-s);
+}
+
+/* Small text variant. */
+.small,
+.text--small {
+  font-size: var(--fs-small);
+  line-height: var(--line-height-body);
+  color: var(--color-fg-muted);
+}
+
+/* Caption variant. */
+.caption,
+.text--caption {
+  font-size: var(--fs-caption);
+  line-height: var(--line-height-body);
+  color: var(--color-fg-dim);
+  letter-spacing: var(--letter-spacing-wide);
+}
+
+/* Muted text variant. */
+.muted {
+  color: var(--color-fg-muted);
+}
+
+/* Navigation typography. */
+.text--nav {
+  font-size: var(--fs-nav);
+  font-weight: var(--font-weight-medium);
+}
+
+/* Button typography (shared by all button contexts). */
+.text--button {
+  font-size: var(--fs-button);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-normal);
+}
+
+::selection {
+  background: var(--color-accent-gold);
+  color: var(--color-bg);
+}
