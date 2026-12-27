@@ -8,9 +8,13 @@
   typography system, reusable components, responsive layout utilities, reduced
   motion support, Elegant Flow logo integration.
 - Phase 3A (Architecture & Data Modeling): documented below — proposed design
-  for the Dynamic Multi-Page Website Builder. Not yet implemented.
-- Phase 3B–3G: pending — page composition engine, theme engine, external media,
-  public multi-page integration, QA, and future Admin Dashboard/backend.
+  for the Dynamic Multi-Page Website Builder.
+- Phase 3B (Page Composition Engine): implemented — see "Phase 3B
+  implementation" below. Pages, sections, content blocks, renderer registry,
+  block renderers, composition engine, router core and content access patterns
+  exist in the runtime.
+- Phase 3C–3G: pending — theme engine, external media, public multi-page
+  integration, QA, and future Admin Dashboard/backend.
 
 ## Execution (existing Foundation)
 
@@ -61,6 +65,81 @@ admin and public read contracts, pagination, concurrency and error semantics
 before connecting a dashboard.
 
 ---
+
+## Phase 3B implementation
+
+Phase 3B delivered the Page Composition Engine. The existing Foundation modules
+are preserved; the home page keeps rendering through `renderHome` until the
+public multi-page integration (Phase 3E).
+
+Runtime additions:
+
+- Data models for `page`, `section`, `contentBlock`, `skillGroup`,
+  `certification` and `mediaAsset` in `js/data/schema.js`; new collections are
+  registered in `js/data/content-types.js`, so the data service exposes
+  validated CRUD for them (including `getPageBySlug` for public slug resolution).
+- Mock data in `data/mock/content.js`: 8 pages, ordered sections with
+  `contentRefs`, skill groups, content blocks (rich-text, list, card-grid),
+  and empty certification/media-asset collections.
+- Renderer registry in `js/renderers/registry.js` with the section types
+  (`hero`, `about`, `skills`, `projects`, `experience`, `education`, `courses`,
+  `notes`, `cv`, `contact`) and content block types
+  (`rich-text`, `card-grid`, `skill-groups`, `project-grid`, `image-gallery`,
+  `video-embed`, `list`, `timeline`, `split-layout`). `hero` and `contact` are
+  shared between section and block usage.
+- Block renderer modules under `js/renderers/` (rich-text.js, card-grid.js,
+  skill-groups.js, project-grid.js, image-gallery.js, video-embed.js,
+  list.js, timeline.js, split-layout.js) plus `block-utils.js`; all use safe
+  DOM APIs only.
+- Composition engine in `js/pages/compose.js`: orders sections by `order`,
+  skips hidden and unpublished sections, resolves `contentRefs` through the
+  data service, delegates rendering to the registry, isolates per-section
+  errors, renders content block references through their own type renderers,
+  and falls back to a safe unknown-type element.
+- Router core in `js/app/router.js`: hash routes `#/slug`, fragment anchors,
+  slug resolution via `DataService.getPageBySlug`, and a not-found state.
+- Content access patterns in `js/services/content-access.js`: getAllSkills,
+  getSkillsByCategory, getSkillCategories, getContactInformation, getAllProjects,
+  getAllExperience, getAllEducation, getAllCourses, getAllCertifications,
+  getAllNotes and getCvData (data access only, not a CV generator).
+
+Known Phase 3B limitations:
+
+- Video embed URL construction lives in the renderer for now; the external
+  media manager (Phase 3D) will centralize provider validation and embed
+  construction.
+- Theme overrides, backgrounds, card appearance and the multi-page public
+  site are not wired into the public HTML yet (Phase 3C/3E).
+- Media asset records are defined and CRUD-enabled but no renderer consumes
+  them yet.
+
+## Phase 3C implementation
+
+The theme layer lives in `js/theme/`. `default-theme.js` references existing
+Phase 2 CSS tokens. `fields.js` defines the approved data-to-CSS mapping;
+`validation.js` checks values and contrast, `resolve.js` merges partial layers
+without mutation, and `css-variables.js` applies or clears scoped properties.
+`css/components/appearance.css` supplies the controlled visual presets.
+
+The published default theme is selected first. A page's optional theme ID
+adds a named preset, followed by its partial `appearance` and each section's
+partial `designOverrides`. Missing references or invalid resolved values fall
+back to safe defaults. The mock provider checks theme references and prevents
+deleting referenced themes.
+
+`composePage` resolves the page appearance once and passes it to section
+composition. Each rendered section receives scoped variables, so existing
+renderers inherit appearance without a new renderer contract. Callers may pass
+a page container to `composePage(pageId, { container })`. `applyGlobalTheme`
+and `clearAppearance` support application-root or other explicit scopes.
+The public homepage remains on its existing Foundation path.
+
+The CSS mapping permits fixed presets, six-digit hex colors, bounded layout
+values and local image paths under `assets/images/`. It never accepts raw CSS,
+font URLs or filter expressions. Contrast checks use the CSS palette in the
+browser and compare opaque color pairs; image and translucent surfaces still
+need visual review. No external media, routing integration or persistence was
+added in this phase.
 
 # Phase 3 — Dynamic Multi-Page Website Builder (proposed)
 

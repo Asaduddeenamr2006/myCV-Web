@@ -10,7 +10,7 @@ main {
    Constrained width, balanced vertical rhythm and responsive padding.
    Future sections reuse this pattern without new foundational CSS. */
 .section {
-  max-width: var(--container-max);
+  max-width: var(--appearance-width, var(--container-max));
   margin: 0 auto;
   padding: var(--space-2xl) var(--space-m);
   overflow-wrap: anywhere;
@@ -38,26 +38,26 @@ main {
   width: var(--accent-rule-width);
   height: var(--accent-rule-height);
   border-radius: var(--radius-full);
-  background: linear-gradient(90deg, var(--color-accent-gold), var(--color-accent));
+  background: linear-gradient(90deg, var(--appearance-secondary, var(--color-accent-gold)), var(--appearance-accent, var(--color-accent)));
 }
 
 .section__description {
   max-width: 640px;
   margin: 0 auto var(--space-l);
-  color: var(--color-fg-muted);
+  color: var(--appearance-muted, var(--color-fg-muted));
 }
 
 /* --- Footer --- */
 .footer {
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--appearance-border, var(--color-border));
   padding: var(--space-xl) var(--space-m);
   text-align: center;
-  color: var(--color-fg-muted);
+  color: var(--appearance-muted, var(--color-fg-muted));
   font-size: var(--fs-small);
 }
 
 .footer a {
-  color: var(--color-accent-gold);
+  color: var(--appearance-secondary, var(--color-accent-gold));
   text-decoration: none;
 }
 

@@ -1,0 +1,97 @@
+/* Scoped appearance rules. Values are generated only from validated presets. */
+.appearance-scope {
+  color: var(--appearance-text, var(--color-fg));
+  background-color: var(--appearance-background, var(--color-bg));
+  background-image: none;
+  font-family: var(--appearance-font, var(--font-sans));
+  font-size: var(--appearance-body-size, var(--fs-body));
+  font-weight: var(--appearance-weight, var(--font-weight-regular));
+  line-height: var(--appearance-line-height, var(--line-height-body));
+  --appearance-card-background: color-mix(in srgb, var(--appearance-surface, var(--color-bg-card)) calc(100% * min(var(--appearance-surface-opacity, 1), var(--appearance-glass-opacity))), transparent);
+}
+
+.appearance-scope[data-appearance-background="gradient"][data-appearance-gradient="dusk"] {
+  background-image: linear-gradient(135deg, var(--appearance-background, var(--color-bg)), var(--appearance-surface, var(--color-bg-card)));
+}
+
+.appearance-scope[data-appearance-background="gradient"][data-appearance-gradient="violet"] {
+  background-image: linear-gradient(135deg, var(--appearance-background, var(--color-bg)), color-mix(in srgb, var(--appearance-accent, var(--color-accent)) 15%, var(--appearance-background, var(--color-bg))));
+}
+
+.appearance-scope[data-appearance-background="gradient"][data-appearance-gradient="gold"] {
+  background-image: linear-gradient(135deg, var(--appearance-background, var(--color-bg)), color-mix(in srgb, var(--appearance-secondary, var(--color-accent-gold)) 15%, var(--appearance-background, var(--color-bg))));
+}
+
+.appearance-scope[data-appearance-background="image"] {
+  background-image: linear-gradient(color-mix(in srgb, var(--appearance-background, var(--color-bg)) 85%, transparent), color-mix(in srgb, var(--appearance-background, var(--color-bg)) 85%, transparent)), var(--appearance-background-image, none);
+  background-size: cover;
+  background-position: center;
+}
+
+.appearance-scope[data-appearance-align="start"] { text-align: start; }
+.appearance-scope[data-appearance-align="center"] { text-align: center; }
+.appearance-scope[data-appearance-align="end"] { text-align: end; }
+
+.appearance-scope[data-appearance-glass="none"] { --appearance-glass-opacity: 1; --appearance-backdrop: none; }
+.appearance-scope[data-appearance-glass="subtle"] { --appearance-glass-opacity: 0.95; --appearance-backdrop: blur(4px); }
+.appearance-scope[data-appearance-glass="medium"] { --appearance-glass-opacity: 0.9; --appearance-backdrop: blur(8px); }
+.appearance-scope[data-appearance-glass="strong"] { --appearance-glass-opacity: 0.85; --appearance-backdrop: blur(12px); }
+
+.appearance-scope h1,
+.appearance-scope h2,
+.appearance-scope h3,
+.appearance-scope h4 {
+  font-family: var(--appearance-heading-font, var(--font-display));
+}
+
+.appearance-scope h2,
+.appearance-scope h3,
+.appearance-scope h4 {
+  font-weight: var(--appearance-heading-weight, var(--font-weight-semibold));
+}
+
+.appearance-scope h1 { font-size: calc(var(--fs-h1) * var(--appearance-heading-scale, 1)); }
+.appearance-scope .hero__title { font-size: calc(var(--fs-display) * var(--appearance-heading-scale, 1)); }
+.appearance-scope h2 { font-size: calc(var(--fs-h2) * var(--appearance-heading-scale, 1)); }
+.appearance-scope h3 { font-size: calc(var(--fs-h3) * var(--appearance-heading-scale, 1)); }
+.appearance-scope h4 { font-size: calc(var(--fs-h4) * var(--appearance-heading-scale, 1)); }
+.appearance-scope :where(a:not(.btn, .navbar__link, .link)) { color: var(--appearance-primary, var(--color-accent)); }
+
+.appearance-scope.section:not(.hero) {
+  max-width: var(--appearance-width, var(--container-max));
+  padding: var(--appearance-section-spacing, var(--space-2xl)) var(--appearance-padding, var(--space-m));
+}
+
+.appearance-scope .projects__grid,
+.appearance-scope .skills__grid,
+.appearance-scope .skill-group__skills,
+.appearance-scope .block-gallery,
+.appearance-scope .split {
+  gap: var(--appearance-grid-gap, var(--space-m));
+}
+
+.appearance-scope :is(.card, .skill, .block-list__item, .block-timeline__item, .split__column, .block-gallery__figure) {
+  background: var(--appearance-card-background);
+  border: 1px solid var(--appearance-border, var(--color-border));
+  border-radius: var(--appearance-radius, var(--radius-lg));
+  box-shadow: var(--appearance-shadow, none);
+  backdrop-filter: var(--appearance-backdrop);
+}
+
+.appearance-scope[data-appearance-surface="outline"] { --appearance-card-background: transparent; }
+.appearance-scope[data-appearance-surface="soft"] {
+  --appearance-card-background: color-mix(in srgb, color-mix(in srgb, var(--appearance-surface, var(--color-bg-card)) 90%, var(--appearance-background, var(--color-bg))) calc(100% * min(var(--appearance-surface-opacity, 1), var(--appearance-glass-opacity))), transparent);
+}
+
+.appearance-scope .card__body { padding: var(--appearance-card-spacing, var(--space-m)); }
+.appearance-scope .card__title { font-size: calc(var(--fs-h4) * var(--appearance-heading-scale, 1)); }
+
+@media (max-width: 639px) {
+  .appearance-scope.section:not(.hero) {
+    padding: min(var(--appearance-section-spacing, var(--space-2xl)), var(--space-xl)) min(var(--appearance-padding, var(--space-m)), var(--space-s));
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .appearance-scope { --appearance-glass-opacity: 1; --appearance-backdrop: none; }
+}

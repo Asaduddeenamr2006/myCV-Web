@@ -1,9 +1,11 @@
 # Data models
 
 This document defines the data models for the Dynamic Multi-Page Personal Portfolio
-& Website Builder (Phase 3). The runtime Foundation schema is in `js/data/schema.js`. New Phase 3 models
-below are proposals and are not yet implemented or validated at runtime.
-Existing Foundation model fields remain unchanged.
+& Website Builder (Phase 3). Runtime Foundation schema is in `js/data/schema.js`.
+Phase 3B implemented the `page`, `section`, `contentBlock`, `skillGroup`,
+`certification` and `mediaAsset` runtime models; theme rendering is implemented in Phase 3C. External media integration remains
+Phase 3D. Existing Foundation model fields remain
+unchanged.
 
 ## Guiding principles
 
@@ -32,7 +34,8 @@ Collection of website pages. Only published pages are routable publicly.
 | slug | string | yes | — | URL-friendly, unique, e.g. "about" |
 | title | string | yes | — | Browser tab / heading |
 | description | string | no | "" | Meta description |
-| theme | string | no | null | Theme ID override; null = global default |
+| theme | string | no | null | Published theme ID preset; null = global default |
+| appearance | object | no | {} | Partial page appearance override |
 | settings | object | no | {} | Page-specific settings (layout, etc.) |
 | order | number | no | 0 | Display order in sitemap/navigation |
 | enabled | boolean | no | true | Can be taken offline without unpublishing |
@@ -81,6 +84,29 @@ Independent content entities referenced by sections.
 | order | number | no | — |
 | published | boolean | no | false |
 
+### Content block payload contracts
+
+Each content block type stores typed, structured content in its `payload`.
+Presentation settings live in `payload.settings` or `contentBlock.settings`.
+The renderer registry maps a block `type` to a renderer that receives the
+payload and must not persist data itself.
+
+| Block type | Payload contract |
+| --- | --- |
+| hero | `{ title?, tagline?, subtitle?, primaryCta?: { label, href }, secondaryCta?: { label, href } }` |
+| rich-text | `{ title?, blocks: [{ type: "heading" \| "paragraph", text: string }] }` |
+| card-grid | `{ title?, cards: [{ id?, title?, description?, image?, alt? }] }` |
+| skill-groups | `{ title?, groups: [{ id?, title?, description?, skills: [{ id, name, level? }] }] }` |
+| project-grid | `{ title?, projects: [{ id?, title?, description?, image?, technologies?: string[], liveUrl?, repositoryUrl? }] }` |
+| image-gallery | `{ title?, images: [{ id?, url, alt?, caption? }] }` |
+| video-embed | `{ title?, videos: [{ id?, provider?: "youtube" \| "vimeo", url?, videoId? }] }` |
+| list | `{ title?, items: [{ id?, label, detail? }] }` |
+| timeline | `{ title?, items: [{ id?, title, period?, description? }] }` |
+| split-layout | `{ title?, left?: { title?, text? }, right?: { title?, text? } }` |
+| contact | `{ title?, name?, email?, location?, phone?, website? }` |
+
+Page titles and section titles remain free-text strings as modeled above.
+
 ### skills (existing model, unchanged)
 | Field | Type | Required | Notes |
 |-------|------|----------|-------|
@@ -128,29 +154,37 @@ id, title, content, excerpt, date, tags, published, readTime.
 id, name, title, bio, summary, email, location, phone, website, photo, cvFile,
 socialLinks.
 
-### theme (new)
-Named appearance configuration. A single default theme supplies global
-overrides. A page's `theme` references a theme ID; section `designOverrides`
-contains scoped values. Apply CSS defaults, global theme, page theme, then
-section overrides. Validate values against an approved token mapping and
-limits before setting custom properties. Reject unknown keys and raw CSS.
+### theme (Phase 3C runtime model)
+A theme record has `id`, `name`, `description` and `appearance`, plus optional
+`isDefault`, `published`, `createdAt` and `updatedAt`. The mock provider allows
+one published default and checks page references. The built-in Elegant Flow
+theme references the Phase 2 CSS tokens.
 
-| Field | Type | Required | Default | Notes |
-|-------|------|----------|---------|-------|
-| id | string | yes | — | — |
-| name | string | yes | — | Human readable |
-| isDefault | boolean | no | false | Only one default at a time |
-| colors | object | no | {} | Approved color tokens, e.g. background and accent |
-| typography | object | no | {} | Approved font and type-scale tokens |
-| layout | object | no | {} | Bounded width, spacing and grid settings |
-| backgrounds | object | no | {} | Validated surface and background settings |
-| cards | object | no | {} | Approved surface, border and alpha settings |
-| navigation | object | no | {} | Approved navigation colors and size bounds |
-| createdAt | string | yes | now | — |
-| updatedAt | string | yes | now | — |
+Appearance is a partial object with the following groups. The built-in theme
+provides all fields. Page `appearance` and section `designOverrides` accept
+partial groups and inherit missing values.
 
-The exact token mapping and numeric bounds are to be specified in Phase 3C.
-Use the existing CSS tokens as defaults and allow only explicitly mapped keys.
+| Group | Fields |
+| --- | --- |
+| colors | primary, secondary, accent, background, surface, text, muted, border |
+| typography | fontFamily, headingFamily, size, weight, headingWeight, lineHeight, headingScale, align |
+| background | type (solid/gradient/image), gradient (dusk/violet/gold), image |
+| surface | variant (solid/outline/soft), radius, shadow, opacity, glass (none/subtle/medium/strong) |
+| layout | contentWidth, sectionSpacing, padding, cardSpacing, gridGap |
+
+Colors accept six-digit hex or approved `@` token names in
+`js/theme/fields.js`. Fonts, sizes, weights, line heights, spacing, radii and
+shadows use named presets. Content width is `default` or an integer from 720 to
+1440 pixels; surface opacity is 0.85–1. Image backgrounds require a local
+`assets/images/` path with an approved extension. Unknown keys and arbitrary
+CSS values are rejected. Resolved opaque text and accent pairs are checked for
+4.5:1 contrast when their colors are known.
+
+Inheritance is system defaults → global default theme → page theme reference →
+page appearance → section design overrides. The resolver copies each group
+and validates the merged result. `js/theme/css-variables.js` maps approved
+values to `--appearance-*` properties and removes its own properties when a
+scope is cleared.
 
 ### media assets (new)
 External media metadata; provider-specific logic stays inside the media layer.

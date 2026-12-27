@@ -16,19 +16,19 @@
 .hero__bg {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 80% 60% at 50% 0%, var(--color-glow-purple) 0%, var(--color-bg) 100%);
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, var(--color-glow-purple) 0%, var(--appearance-background, var(--color-bg)) 100%);
   pointer-events: none;
 }
 
 .hero__title {
   position: relative;
   z-index: 1;
-  font-family: var(--font-display);
+  font-family: var(--appearance-heading-font, var(--font-display));
   font-weight: var(--font-weight-bold);
   font-size: var(--fs-display);
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-tight);
-  color: var(--color-fg);
+  color: var(--appearance-text, var(--color-fg));
   margin: 0 0 var(--space-xl);
 }
 
@@ -36,9 +36,9 @@
   position: relative;
   z-index: 1;
   max-width: 640px;
-  font-size: var(--fs-body);
+  font-size: var(--appearance-body-size, var(--fs-body));
   line-height: var(--line-height-body);
-  color: var(--color-fg-muted);
+  color: var(--appearance-muted, var(--color-fg-muted));
   margin: 0 0 var(--space-2xl);
 }
 

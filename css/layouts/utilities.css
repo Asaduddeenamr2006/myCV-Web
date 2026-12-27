@@ -6,7 +6,7 @@
 
 /* Main container: constrained width with horizontal padding. */
 .container {
-  width: min(100%, var(--container-max));
+  width: min(100%, var(--appearance-width, var(--container-max)));
   margin-inline: auto;
   padding-inline: var(--space-m);
 }
@@ -21,7 +21,7 @@
 .divider {
   width: 60px;
   height: 1px;
-  background: var(--color-border);
+  background: var(--appearance-border, var(--color-border));
   margin: var(--space-2xl) auto;
 }
 

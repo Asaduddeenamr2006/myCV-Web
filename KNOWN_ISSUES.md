@@ -13,28 +13,40 @@
 - Screen-reader testing remains outstanding.
 - Production form validation beyond Phase 2 enhanced states is not implemented.
 
-## Phase 3 (Dynamic Multi-Page Website Builder) — pending implementation
+## Phase 3 (Dynamic Multi-Page Website Builder) — Phase 3B implemented
 
-The Phase 3 architecture and data models are documented in `ARCHITECTURE.md`
-and `DATA_MODELS.md`, but the page composition engine, renderer registry,
-theme engine, external media system and multi-page public site are not yet
-implemented. Until Phase 3B–3F are complete:
+Phase 3B (Page Composition Engine) is implemented: runtime models, collection
+registration, mock data, renderer registry and block renderers, composition
+engine, router core and content access patterns exist and are covered by tests.
+The Phase 3D–3E layers are still pending:
 
-- All website sections are still defined by `APP_CONFIG.sections` in
-  `js/config/app-config.js` and rendered by `js/pages/sections.js`.
-- The homepage is a single dynamically rendered page; multiple dynamically
-  configured pages do not yet exist.
-- Theme customization without editing CSS source files does not yet exist.
-- External image/video management does not yet exist.
-- No renderer registry exists yet (unknown type handling and registration contract pending).
-- Page/section draft/published states do not yet exist outside the data models document.
-- Multi-page URL strategy and static-host fallback remain undecided. Theme
-  token bounds, provider host allowlists and backend authorization policies
-  require implementation and validation.
+- The public site is still the homepage rendered by `js/pages/sections.js`.
+  The composition engine and router core are not yet wired into the public
+  HTML (Phase 3E).
+- Phase 3C provides scoped theme configuration for composed pages and sections.
+  The public homepage still uses its existing CSS defaults.
+- External image/video management does not yet exist; video embed URL
+  construction currently lives in the renderer (Phase 3D).
+- Media asset records are modeled and CRUD-enabled but no renderer consumes
+  them yet.
+- Page/section visibility is supported through `enabled`/`published` fields,
+  but no editor exposes those states.
+- The router core uses hash routes. Public multi-page wiring and deployment
+  verification remain pending. Provider host allowlists and backend authorization
+  policies require future implementation.
+## Theme limitations
+
+- Contrast checks cover opaque palette pairs. Review images, gradients, glass
+  and transparency in their actual context. Local image paths are validated
+  syntactically; missing files still need asset checks.
+- Reduced-transparency support depends on the browser. Firefox, Safari and
+  screen-reader verification remain outstanding.
+- Theme records and edits are in-memory only. A persistent provider must
+  enforce validation, authorization and default-theme uniqueness server-side.
 
 ## Future work
 
-- Implement Phase 3B–3F in order, awaiting explicit approval before each phase.
+- Implement Phase 3C–3F in order, awaiting explicit approval before each phase.
 - Implement Phase 3G (Admin Dashboard + backend) only when explicitly requested.
 - Define conflict handling, audit logging, pagination and upload restrictions before enabling multi-user editing.
 - Verify the final content and outbound links, and test additional browsers and assistive technology.

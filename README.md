@@ -27,12 +27,16 @@ The Node suite checks shared CSS references, text contrast and branding paths. T
 | Location | Responsibility |
 | --- | --- |
 | `index.html`, `css/` | Page shell, styles and responsive layouts |
-| `js/app/` | Browser startup |
-| `js/pages/` | Page orchestration and section rendering |
+| `js/app/` | Browser startup and hash route resolution |
+| `js/pages/` | Page orchestration, home rendering and page composition |
+| `js/renderers/` | Renderer registry and content block/section renderers |
 | `js/components/`, `js/utils/` | Navigation, UI factories, DOM and URL helpers |
 | `js/config/app-config.js` | Section order, visibility and display limits |
 | `js/data/schema.js` | Record definitions and client-side validation |
-| `js/services/data-service.js` | In-memory CRUD API |
+| `js/data/content-types.js` | Collection registry and reference targets |
+| `js/data/providers/` | In-memory mock provider |
+| `js/services/data-service.js` | Validation facade and CRUD API |
+| `js/services/content-access.js` | Domain access patterns |
 | `data/mock/content.js` | Example content |
 | `assets/`, `tests/` | Media and automated checks |
 
@@ -46,14 +50,36 @@ The profile, links and CV are examples. Replace them with verified information b
 
 See [architecture](ARCHITECTURE.md), [data models](DATA_MODELS.md), [status](PROJECT_STATUS.md), [known issues](KNOWN_ISSUES.md) and the [audit](AUDIT_REPORT.md).
 
-## Phase 3A — Architecture proposal
+## Phase 3 — Dynamic Multi-Page Website Builder
 
-The Dynamic Multi-Page Website Builder architecture is designed in
-[ARCHITECTURE.md](ARCHITECTURE.md) and [DATA_MODELS.md](DATA_MODELS.md). It
-proposes page composition (pages → sections → inline or referenced content), a renderer registry
-(hero, rich-text, card-grid, skill-groups, project-grid, image-gallery,
+Architecture proposals are documented in [ARCHITECTURE.md](ARCHITECTURE.md) and
+[DATA_MODELS.md](DATA_MODELS.md). The builder proposes page composition
+(pages → sections → inline or referenced content), a renderer registry (hero,
+rich-text, card-grid, skill-groups, project-grid, image-gallery,
 video-embed, timeline, list, split-layout, contact), a Theme & Appearance
-Engine (colors, backgrounds, typography, layout, card styles, navigation),
-and an External Media Manager (images, YouTube/Vimeo/direct videos). These are
-documented proposals only; no Phase 3 implementation has started. See
-[PROJECT_STATUS.md](PROJECT_STATUS.md) for the current phase status.
+Engine (colors, backgrounds, typography, layout, card styles, navigation), and
+an External Media Manager (images, YouTube/Vimeo/direct videos).
+
+**Phase 3A — Architecture & Data Modeling:** proposed design; existing data
+models and content types are registered at runtime.
+
+**Phase 3B — Page Composition Engine:** implemented. Runtime additions include
+the `page`, `section`, `contentBlock`, `skillGroup`, `certification` and
+`mediaAsset` models and mock data; section/content-block renderer registry;
+block renderer modules (`rich-text.js`, `card-grid.js`, `skill-groups.js`,
+`project-grid.js`, `image-gallery.js`, `video-embed.js`, `list.js`,
+`timeline.js`, `split-layout.js`); composition engine (`js/pages/compose.js`);
+router core (`js/app/router.js`); and content access patterns
+(`js/services/content-access.js`). Section reorder, hide and show are covered
+by `DataService` update operations and verified by tests. The home page keeps
+rendering through `renderHome` until public multi-page integration (Phase 3E).
+
+**Phase 3C — Theme & Appearance:** implemented. The theme modules in
+`js/theme/` validate presets, resolve partial overrides and map them to scoped
+CSS properties. Use `applyGlobalTheme` for an explicit root scope, or
+`composePage(pageId, { container })` for a composed page and its sections.
+`clearAppearance` removes managed variables. The default theme references
+Phase 2 CSS tokens. See [DATA_MODELS.md](DATA_MODELS.md) for allowed values.
+
+Video provider validation, external media integration and public multi-page
+wiring remain future work (Phase 3D–3E).

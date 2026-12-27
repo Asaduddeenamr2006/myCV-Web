@@ -12,7 +12,7 @@ function getProvider() {
   return providers[APP_CONFIG.dataProvider];
 }
 
-const methods = ["init", "getPersonalInfo", "updatePersonalInfo"];
+const methods = ["init", "getPersonalInfo", "updatePersonalInfo", "getPersonalInfoById", "getPageBySlug"];
 for (const [singular, [, , plural]] of Object.entries(CONTENT_TYPES)) {
   methods.push(`get${plural}`, `get${singular}ById`, `create${singular}`, `update${singular}`, `delete${singular}`);
 }

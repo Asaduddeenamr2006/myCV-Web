@@ -37,12 +37,51 @@ Proposed architecture for the Dynamic Multi-Page Website Builder documented in
 | `KNOWN_ISSUES.md` — added Phase 3 awareness | updated |
 | `README.md` — design system structure and architecture overview | updated |
 
-## Pending phases
+## Phase 3B — Page Composition Engine (completed)
+
+Phase 3B delivered the Page Composition Engine. Runtime additions include the
+`page`, `section`, `contentBlock`, `skillGroup`, `certification` and `mediaAsset`
+models in `js/data/schema.js`, collection registration in `js/data/content-types.js`,
+mock data in `data/mock/content.js`, renderer registry and block renderers in
+`js/renderers/`, the composition engine in `js/pages/compose.js`, router core in
+`js/app/router.js` and content access patterns in `js/services/content-access.js`.
+
+| Artifact | Status |
+| --- | --- |
+| `js/data/schema.js` — page/section/contentBlock/skillGroup/certification/mediaAsset models | implemented |
+| `js/data/content-types.js` — `CONTENT_TYPES` and `REFERENCE_COLLECTIONS` | implemented |
+| `data/mock/content.js` — 8 pages, ordered sections, blocks, skill groups | implemented |
+| `js/data/providers/mock-provider.js` — CRUD, slug sorting, assertUniqueSlug | implemented |
+| `js/renderers/registry.js` — section and block renderer registry | implemented |
+| `js/renderers/*.js` — 9 block/section renderer modules | implemented |
+| `js/pages/compose.js` — composeSection, composePage | implemented |
+| `js/app/router.js` — hash routes, slug resolution, not-found | implemented |
+| `js/services/content-access.js` — domain access patterns | implemented |
+| `tests/composition.test.js` — 8 composition tests | all pass |
+| `npm test` | 20 tests pass, 0 fail |
+| `node tests/browser.mjs` | headless Edge checks pass |
+
+The home page keeps rendering through `renderHome` until public multi-page integration (Phase 3E).
+Section reorder, hide and show are covered by `DataService` update operations and verified by tests.
+## Phase 3C — Theme & Appearance
+
+Implemented the Elegant Flow default, theme CRUD, partial page and section
+overrides, validation, scoped CSS variables and controlled appearance presets.
+The composition engine applies resolved appearance without changing renderer
+contracts. The public homepage remains unchanged.
+
+Verification passed `npm test` (24/24) and `node tests/browser.mjs` in headless
+Edge. Browser checks include composed page/section colors, card radius, glass,
+scope cleanup and the existing eight viewport widths. Visual contrast for
+images and translucent surfaces needs manual review. Other browsers and
+screen readers remain unverified.
+
+## Phases
 
 | Phase | Description | Status |
 | --- | --- | --- |
-| 3B | Page Composition Engine — page/section models, block registry, renderer contracts, dynamic ordering, draft/published states, mock provider integration, validation, empty/error states. | pending |
-| 3C | Theme & Appearance Engine — theme models, validation, CSS variable mapping, global themes, page/section overrides, dynamic colors, backgrounds, typography, card styles, transparency, glass effects, layout settings, responsive constraints. | pending |
+| 3B | Page Composition Engine — page/section models, block registry, renderer contracts, dynamic ordering, draft/published states, mock provider integration, validation, empty/error states, section reorder/hide/show | **completed** |
+| 3C | Theme & Appearance Engine — validated presets, inheritance, scoped CSS mapping and composition integration. | **completed, PASS WITH WARNINGS** |
 | 3D | External Media System — image/video support, URL validation, provider allowlists (YouTube/Vimeo/direct), lazy loading, fallback/error states, responsive embedding, accessibility, security restrictions. | pending |
 | 3E | Public Multi-Page Website Integration — actual website using systems from previous phases; all content from Data Layer, pages from definitions, navigation data-driven, themes loaded dynamically, media rendered through media layer; no hardcoded content. | pending |
 | 3F | Preview, Integration & Quality Assurance — dynamic page/section/content editing; theme changes; card transparency; background changes; external images; video providers; navigation; draft/published states; invalid content/URLs; unknown renderer types; responsive behavior; accessibility; browser console; regression against Foundation and Phase 2; regression testing. | pending |
@@ -50,10 +89,10 @@ Proposed architecture for the Dynamic Multi-Page Website Builder documented in
 
 ## Verification
 
-- `npm test` passed all 11 tests during the Phase 3A review.
-- `node tests/browser.mjs` passed in headless Edge across eight viewport widths, including navigation, focus, error recovery and safe rendering.
+- `npm test` passed 24/24 tests after Phase 3C.
+- `node tests/browser.mjs` passed in headless Edge across eight viewport widths and checked scoped theme composition.
 - The Node checks cover shared CSS references, dim-text contrast and PNG branding paths.
-- Phase 3A documentation distinguishes the existing runtime from proposed contracts. Routing strategy, theme token bounds and backend policies remain implementation decisions.
+- Phase 3B runtime add-ons are documented against the Foundation and Phase 3A contracts. Backend policies remain implementation decisions.
 
 ## Outside the current scope
 

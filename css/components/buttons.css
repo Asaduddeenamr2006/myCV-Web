@@ -33,8 +33,8 @@
 }
 
 .btn--primary {
-  background: var(--color-accent-gold);
-  color: var(--color-btn-primary-text);
+  background: var(--appearance-secondary, var(--color-accent-gold));
+  color: var(--appearance-button-text, var(--color-btn-primary-text));
 }
 
 .btn--primary:hover,
@@ -45,8 +45,8 @@
 
 .btn--secondary {
   background: transparent;
-  border-color: var(--color-accent);
-  color: var(--color-accent);
+  border-color: var(--appearance-accent, var(--color-accent));
+  color: var(--appearance-accent, var(--color-accent));
 }
 
 .btn--secondary:hover,

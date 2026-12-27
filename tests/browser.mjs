@@ -206,6 +206,46 @@ try {
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
   assert.equal(await evaluate("getComputedStyle(document.documentElement).scrollBehavior"), "auto");
   assert.ok(await evaluate("parseFloat(getComputedStyle(document.querySelector('.btn')).transitionDuration) < 0.001"));
+  const themeCheck = await evaluate(`(async () => {
+    const { DataService } = await import('/js/services/data-service.js');
+    const { composePage } = await import('/js/pages/compose.js');
+    const { DEFAULT_THEME } = await import('/js/theme/default-theme.js');
+    const { applyGlobalTheme, clearAppearance } = await import('/js/theme/css-variables.js');
+    const host = document.createElement('div');
+    document.body.appendChild(host);
+    try {
+      if (!applyGlobalTheme(host, DEFAULT_THEME).valid) throw new Error('Global theme rejected');
+      await DataService.createTheme({ id: 'browser-theme', name: 'Browser test', description: 'Test preset',
+        published: true, appearance: { surface: { radius: 'sm' } } });
+      await DataService.createPage({ id: 'browser-page', slug: 'browser-theme-test', title: 'Test',
+        published: true, theme: 'browser-theme', appearance: { typography: { align: 'center' } } });
+      await DataService.createSection({ id: 'browser-section', pageId: 'browser-page', type: 'projects',
+        published: true, enabled: true, contentRefs: [{ collection: 'projects', id: 'proj-1' }],
+        designOverrides: { colors: { background: '#111122' }, surface: { glass: 'subtle' } } });
+      const fragment = await composePage('browser-page', { container: host });
+      host.appendChild(fragment);
+      const section = host.querySelector('section');
+      const card = section.querySelector('.card');
+      const result = {
+        pageAlign: getComputedStyle(host).textAlign,
+        sectionBackground: getComputedStyle(section).backgroundColor,
+        cardRadius: getComputedStyle(card).borderRadius,
+        glass: getComputedStyle(card).backdropFilter,
+        sectionGlass: section.getAttribute('data-appearance-glass'),
+      };
+      clearAppearance(section);
+      result.cleared = !section.style.getPropertyValue('--appearance-background') && !section.hasAttribute('data-appearance-glass');
+      return result;
+    } finally {
+      clearAppearance(host);
+      host.remove();
+      await DataService.deleteSection('browser-section').catch(() => {});
+      await DataService.deletePage('browser-page').catch(() => {});
+      await DataService.deleteTheme('browser-theme').catch(() => {});
+    }
+  })()`);
+  assert.deepEqual(themeCheck, { pageAlign: "center", sectionBackground: "rgb(17, 17, 34)",
+    cardRadius: "4px", glass: "blur(4px)", sectionGlass: "subtle", cleared: true });
   assert.ok(consoleErrors.every(message => message === "Failed to render portfolio:"), JSON.stringify(consoleErrors));
   assert.deepEqual(exceptions, []);
   console.log("Browser checks passed, including 8 viewport widths, branding, navigation, focus, reduced motion and error recovery.");

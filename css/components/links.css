@@ -5,13 +5,13 @@
    as appropriate. */
 
 .link {
-  color: var(--color-accent);
+  color: var(--appearance-accent, var(--color-accent));
   text-decoration: none;
   transition: color var(--transition-fast);
 }
 
 .link:hover,
 .link:focus-visible {
-  color: var(--color-accent-gold);
+  color: var(--appearance-secondary, var(--color-accent-gold));
   text-decoration: underline;
 }
